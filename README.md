@@ -1,5 +1,7 @@
 # ASCII Donut Raytracer (Rust Port)
 
+[![A shaded donut drawn with coloured text characters](docs/screenshot.png)](https://sunsided.github.io/ascii-donut-raytracer/)
+
 This project is a **Rust port** of the C++ torus raytracer described in the article  
 [“How to draw donut using C++ and raytracing”](https://medium.com/@idimus/how-to-draw-donut-using-c-and-raytracing-c07778f45952).  
 It renders a rotating torus (donut) using signed distance fields (SDFs) and simple ray marching, displayed directly in the terminal as ASCII art.
