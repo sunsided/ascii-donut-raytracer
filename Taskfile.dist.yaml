@@ -22,6 +22,22 @@ tasks:
     cmds:
       - cargo build --release
 
+  build:web:
+    desc: Build the browser version into dist/
+    preconditions: &trunk
+      - sh: command -v trunk
+        msg: "trunk not found — cargo install trunk"
+      - sh: rustup target list --installed | grep -qx wasm32-unknown-unknown
+        msg: "WASM target missing — rustup target add wasm32-unknown-unknown"
+    cmds:
+      - trunk build --release --locked --public-url ./
+
+  dev:
+    desc: Serve the browser version locally and rebuild on changes
+    preconditions: *trunk
+    cmds:
+      - trunk serve
+
   test:
     desc: Run the tests (extra arguments after --)
     preconditions: *cargo
@@ -29,10 +45,15 @@ tasks:
       - cargo test {{.CLI_ARGS}}
 
   lint:
-    desc: Run clippy with warnings as errors
-    preconditions: *cargo
+    desc: Run clippy for the terminal and browser versions, with warnings as errors
+    preconditions:
+      - sh: command -v cargo
+        msg: "cargo not found — install Rust from https://rustup.rs/"
+      - sh: rustup target list --installed | grep -qx wasm32-unknown-unknown
+        msg: "WASM target missing — rustup target add wasm32-unknown-unknown"
     cmds:
       - cargo clippy --all-targets -- -D warnings
+      - cargo clippy --target wasm32-unknown-unknown -- -D warnings
 
   fmt:
     desc: Format the code

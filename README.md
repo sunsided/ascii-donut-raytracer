@@ -3,6 +3,7 @@
 This project is a **Rust port** of the C++ torus raytracer described in the article  
 [“How to draw donut using C++ and raytracing”](https://medium.com/@idimus/how-to-draw-donut-using-c-and-raytracing-c07778f45952).  
 It renders a rotating torus (donut) using signed distance fields (SDFs) and simple ray marching, displayed directly in the terminal as ASCII art.
+It also runs [in the browser](https://sunsided.github.io/ascii-donut-raytracer/) as WebAssembly.
 
 ## Overview
 
@@ -19,7 +20,8 @@ The result is an animated, shaded donut rotating in 3D space.
 
 ## Features
 
-- Fully written in **Rust**, using only the standard library and [`crossterm`](https://crates.io/crates/crossterm) for terminal rendering.  
+- Fully written in **Rust**, using only the standard library and [`crossterm`](https://crates.io/crates/crossterm) for terminal rendering
+  and [`wasm-bindgen`](https://crates.io/crates/wasm-bindgen) for the browser.  
 - Real-time ASCII rendering at typical console frame rates.  
 - Simple vector math implementation for portability.  
 - Diffuse lighting model using surface normals from SDF gradients.  
@@ -36,9 +38,18 @@ cargo run --release
 
 Press any key to quit.
 
+The browser version needs [`trunk`](https://trunkrs.dev/):
+
+```bash
+rustup target add wasm32-unknown-unknown
+trunk serve
+```
+
+Pushes to `main` deploy it to GitHub Pages.
+
 ## Configuration
 
-You can tweak key parameters in `src/main.rs`. The first five are in `main()`, the others are constants at the top:
+You can tweak key parameters in `src/scene.rs`. `moving` applies to the terminal only and is in `src/terminal.rs`:
 
 | Parameter       | Description                            | Default |
 |-----------------|----------------------------------------|----------|

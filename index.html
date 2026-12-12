@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Donut Raytracer</title>
+  <link rel="icon" href="data:,">
+  <link data-trunk rel="rust">
+  <style>
+    body { margin: 0; height: 100dvh; display: grid; place-items: center; overflow: hidden; background: #000; }
+    /* 1.31 gives characters the 11:24 shape that the renderer assumes */
+    pre { margin: 0; font: clamp(8px, 1.6vmin, 16px)/1.31 monospace; }
+    a { position: fixed; right: 1rem; bottom: 1rem; color: #9cf; font: 14px sans-serif; }
+  </style>
+</head>
+<body>
+  <pre id="donut" role="img" aria-label="A rotating donut drawn with coloured text characters"></pre>
+  <a href="https://github.com/sunsided/ascii-donut-raytracer">Source on GitHub</a>
+  <script>
+    // a classic script, so the listener exists before the deferred module fires the event
+    addEventListener("TrunkApplicationStarted", () => {
+      const { render } = window.wasmBindings;
+      const donut = document.getElementById("donut");
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      let cols, rows;
+
+      function measure() {
+        donut.textContent = "@".repeat(100);
+        const { width, height } = donut.getBoundingClientRect();
+        cols = Math.floor(innerWidth / (width / 100));
+        // never taller than wide, or a portrait screen cuts off the sides of the donut
+        rows = Math.floor(Math.min(innerHeight, innerWidth) / height);
+        if (still.matches) draw(0);
+      }
+
+      function draw(ms) {
+        donut.innerHTML = render(ms / 1000, cols, rows);
+      }
+
+      function animate(ms) {
+        if (!still.matches) draw(ms);
+        requestAnimationFrame(animate);
+      }
+
+      addEventListener("resize", measure);
+      still.addEventListener("change", measure);
+      measure();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
