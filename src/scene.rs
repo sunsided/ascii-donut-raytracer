@@ -89,12 +89,12 @@ fn rot_z(v: Vec3, angle_rad: f32) -> Vec3 {
 
 /// Signed distance from `p` to the surface of torus `t` with unit axis `tdir`; negative inside.
 fn sd_torus(p: Vec3, t: Vec2, tdir: Vec3) -> f32 {
-    // project p onto plane orthogonal to tdir,
-    // then pull it onto the major radius circle (length = t.x),
-    // distance to that circle minus tube radius t.y
-    let p_proj = p.sub(tdir.mul(p.dot(tdir)));
-    let p_proj = p_proj.norm().mul(t.x);
-    p_proj.sub(p).len() - t.y
+    // split p into its height along tdir and its distance from the axis, which also works on the
+    // axis itself; the tube centre is at height 0 and distance t.x
+    let height = p.dot(tdir);
+    let radius = p.sub(tdir.mul(height)).len();
+
+    (radius - t.x).hypot(height) - t.y
 }
 
 /// Outward unit normal at surface point `p`, from central differences of [`sd_torus`].
@@ -235,6 +235,14 @@ mod tests {
 
             assert!((hit.x + 1.5).abs() < 0.01, "camera {camera_x}: {hit:?}");
         }
+    }
+
+    /// A camera in the middle of the hole sees the inner edge, not a surface right in front of it.
+    #[test]
+    fn march_from_the_centre_hits_the_inner_edge() {
+        let hit = march(Vec3::default(), Vec3::new(1.0, 0.0, 0.0), TORUS, AXIS).expect("ray hits");
+
+        assert!((hit.x - 0.9).abs() < 0.01, "{hit:?}");
     }
 
     /// Rays just above the tube do not hit it.
