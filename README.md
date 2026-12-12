@@ -81,5 +81,5 @@ A single diffuse light source contributes brightness based on the dot product be
 
 ## License
 
-MIT License.
+MIT License, see [LICENSE](LICENSE).
 Original C++ concept and algorithm by [Idimus](https://medium.com/@idimus).
