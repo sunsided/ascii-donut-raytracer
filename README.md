@@ -23,7 +23,8 @@ The result is an animated, shaded donut rotating in 3D space.
 - Real-time ASCII rendering at typical console frame rates.  
 - Simple vector math implementation for portability.  
 - Diffuse lighting model using surface normals from SDF gradients.  
-- Adjustable screen resolution, light vector, and radii.
+- Adjustable light vector, camera position, and radii.
+- Follows the terminal size, including while running.
 
 ## Building
 
@@ -33,18 +34,21 @@ cd ascii-donut-raytracer
 cargo run --release
 ```
 
+Press any key to quit.
+
 ## Configuration
 
-You can tweak key parameters inside `main()`:
+You can tweak key parameters in `src/main.rs`. The first five are in `main()`, the others are constants at the top:
 
 | Parameter       | Description                            | Default |
 |-----------------|----------------------------------------|----------|
 | `in_rad`        | Tube radius of the torus               | 0.3      |
 | `out_rad`       | Main radius of the torus               | 1.2      |
-| `light`         | Direction of incoming light            | (-1,-1,-1) |
+| `light`         | Direction towards the light            | (-1,-1,-1) |
 | `ro`            | Camera position                        | (-2.5,0,0) |
 | `moving`        | Number of animation frames             | 20000    |
-| `pixel_aspect`  | Correction for terminal character ratio | 11/24    |
+| `PIXEL_ASPECT`  | Correction for terminal character ratio | 11/24    |
+| `DEGREES_PER_SECOND` | Rotation speed                    | 36       |
 
 ## How It Works
 
