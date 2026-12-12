@@ -1,0 +1,49 @@
+# https://taskfile.dev
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list --sort=none
+    silent: true
+
+  run:
+    desc: Run the donut in this terminal (any key quits)
+    interactive: true
+    preconditions: &cargo
+      - sh: command -v cargo
+        msg: "cargo not found — install Rust from https://rustup.rs/"
+    cmds:
+      - cargo run --release
+
+  build:
+    desc: Build the release binary
+    preconditions: *cargo
+    cmds:
+      - cargo build --release
+
+  test:
+    desc: Run the tests (extra arguments after --)
+    preconditions: *cargo
+    cmds:
+      - cargo test {{.CLI_ARGS}}
+
+  lint:
+    desc: Run clippy with warnings as errors
+    preconditions: *cargo
+    cmds:
+      - cargo clippy --all-targets -- -D warnings
+
+  fmt:
+    desc: Format the code
+    aliases: [format]
+    preconditions: *cargo
+    cmds:
+      - cargo fmt
+
+  check:
+    desc: Run all static checks (formatting and clippy) without changing files
+    preconditions: *cargo
+    cmds:
+      - cargo fmt --check
+      - task: lint
